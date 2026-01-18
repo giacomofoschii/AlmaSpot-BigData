@@ -3,9 +3,12 @@
 > **Big Data Analysis & Historical Insights for University Classroom Management**
 
 This repository contains the **Big Data** component of the **AlmaSpot** project.
-While the operational Web Application handles real-time room booking, this project simulates and analyzes **10 years of historical usage data** to calculate efficiency metrics, overcrowding indices, and spatial waste across multiple campuses.
+While the operational Web Application handles real-time room booking, this project simulates and analyzes
+**10 years of historical usage data** to calculate efficiency metrics, overcrowding indices, and spatial
+waste across multiple campuses.
 
-🔗 **Related Project:** For the operational Real-Time Web Application (Node.js/Go/MongoDB), please refer to the [AlmaSpot Web App Repository](INSERISCI_QUI_IL_LINK_ALLA_REPO_WEB).
+🔗 **Related Project:** For the operational Real-Time Web Application (Node.js/Go/MongoDB),
+please refer to the [AlmaSpot Repository](https://github.com/fairlycodeparents/AlmaSpot).
 
 ---
 
@@ -39,7 +42,7 @@ The main Spark job (**Classroom Efficiency Gap Analysis**) performs the followin
 
 ---
 
-## 👤 Author
+## 👤 Authors
 
 * **Giacomo Foschi** - *giacomo.foschi3@studio.unibo.it*
 * **Dilaver Shtini** - *dilaver.shtini@studio.unibo.it*

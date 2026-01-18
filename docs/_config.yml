@@ -1,0 +1,9 @@
+title: AlmaSpot BigData
+description: Big Data Analysis & Classroom Efficiency Metrics
+theme: jekyll-theme-cayman
+
+show_downloads: true
+google_analytics:
+github:
+  is_project_page: true
+  repository_url: https://github.com/giacomofoschii/AlmaSpot-BigData
