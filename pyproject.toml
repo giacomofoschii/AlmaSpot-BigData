@@ -1,0 +1,25 @@
+[project]
+name = "almaspot-analytics"
+version = "0.1.0"
+description = "Big Data Analytics for AlmaSpot"
+authors = [{name = "Giacomo Foschi", email = "giacomo.foschi3@studio.unibo.it"},
+    {name = "Dilaver Shtini", email = "dilaver.shtini@studio.unibo.it"}]
+requires-python = ">=3.9"
+dependencies = [
+    "pyspark>=3.5.0",
+    "pandas>=2.0.0",
+    "Faker>=19.0.0"
+]
+
+[tool.semantic_release]
+version_variable = [
+    "pyproject.toml:version"
+]
+version_toml = [
+    "pyproject.toml:project.version"
+]
+branch = "main"
+upload_to_pypi = false
+upload_to_release = true
+build_command = true
+commit_message = "chore(release): {version} [skip ci]"
