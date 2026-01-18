@@ -26,7 +26,6 @@ version_toml = [
 branch = "main"
 upload_to_pypi = false
 upload_to_release = true
-build_command = true
 commit_message = "chore(release): {version} [skip ci]"
 
 [tool.pytest.ini_options]
