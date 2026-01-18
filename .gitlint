@@ -1,0 +1,9 @@
+[general]
+contrib=contrib-title-conventional-commits
+ignore=body-is-missing, body-max-line-length, title-trailing-punctuation
+
+[contrib-title-conventional-commits]
+types=build,chore,ci,docs,feat,fix,perf,refactor,revert,style,test
+
+[title-max-length]
+line-length=120
