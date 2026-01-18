@@ -8,27 +8,21 @@ While the operational Web Application handles real-time room booking, this proje
 waste across multiple campuses.
 
 🔗 **Related Project:** For the operational Real-Time Web Application (Node.js/Go/MongoDB),
-please refer to the [AlmaSpot Repository](https://github.com/fairlycodeparents/AlmaSpot).
+please refer to [AlmaSpot](https://github.com/fairlycodeparents/AlmaSpot).
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
 * **Goal:** Analyze the "Efficiency Gap" between scheduled lessons (theoretical capacity) and real-world attendance (WiFi/IoT logs).
 * **Tech Stack:** Python, Apache Spark (PySpark), Pandas.
 * **Dataset:** Synthetic dataset generated to simulate **50 universities over 10 years** (>5GB volume), meeting the requirements for the Big Data course (University of Bologna).
 
-## 🚀 Getting Started
-
-* Python 3.8+
-* Java 8 or 11 (required for Apache Spark)
-* ~10GB of free disk space (if generating full datasets)
-
-### 3. Data Generation (The "Fake" Big Data)
+## Data Generation (The "Fake" Big Data)
 
 Since real historical data is confidential or unavailable in this volume, we used a generator to create a realistic **5GB+ dataset**.
 
-## 📊 The Analytical Job
+## The Analytical Job
 
 The main Spark job (**Classroom Efficiency Gap Analysis**) performs the following steps:
 
