@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "almaspot-analytics"
+name = "almaspot-bigdata"
 version = "0.1.0"
 description = "Big Data Analytics for AlmaSpot"
 authors = [{name = "Giacomo Foschi", email = "giacomo.foschi3@studio.unibo.it"},
