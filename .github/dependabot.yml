@@ -5,11 +5,15 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+      time: "02:00"
+      timezone: "Europe/Rome"
 
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "daily"
+      time: "02:00"
+      timezone: "Europe/Rome"
     ignore:
       - dependency-name: "*"
         update-types: [ "version-update:semver-major" ]
