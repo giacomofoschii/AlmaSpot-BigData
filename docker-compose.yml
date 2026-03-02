@@ -1,0 +1,18 @@
+services:
+  generator:
+    build: .
+    container_name: almaspot-generator
+    volumes:
+      - ./dataset:/app/dataset_output
+
+  jupyter:
+    image: jupyter/pyspark-notebook:latest
+    container_name: almaspot-notebook
+    ports:
+      - "8888:8888"
+      - "4040:4040"
+    volumes:
+      - ./dataset:/home/jovyan/dataset
+      - ./src/main/python/analysis:/home/jovyan/work
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
