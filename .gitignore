@@ -66,7 +66,8 @@ aws/keys/*
 
 ### Dataset ###
 metastore_db/
-datasets/
+dataset/
+src/main/python/generator
 
 ### Python ###
 **/.ipynb_checkpoints/*
