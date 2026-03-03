@@ -1,14 +1,9 @@
 name: Deploy Docs to Pages
 
 on:
-  push:
-    branches:
-      - "main"
-
   release:
     types:
       - published
-
   workflow_dispatch:
 
 permissions:
