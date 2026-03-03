@@ -34,4 +34,3 @@ jobs:
         uses: python-semantic-release/python-semantic-release@master
         with:
           github_token: ${{ secrets.RELEASE_PAT }}
-          no_operation_mode: 'true'
