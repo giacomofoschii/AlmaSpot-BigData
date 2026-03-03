@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.1 (2026-03-03)
+
+### Bug Fixes
+
+- Remove push trigger from Pages deployment workflow
+  ([`7caf1b3`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/7caf1b3853e66819119df84075ba03d7fe7b66ae))
+
+
 ## v1.0.0 (2026-03-03)
 
 ### Bug Fixes
