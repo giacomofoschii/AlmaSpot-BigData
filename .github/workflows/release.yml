@@ -9,6 +9,13 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+
+permissions:
+  contents: write
+  id-token: write
+  pages: write
+  packages: write
+
 jobs:
   release:
     name: Semantic Release
@@ -21,8 +28,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT }}
 
       - name: Python Semantic Release
         uses: python-semantic-release/python-semantic-release@master
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.RELEASE_PAT }}
