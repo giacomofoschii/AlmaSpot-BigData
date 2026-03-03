@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.0.2 (2026-03-03)
+
+### Bug Fixes
+
+- Update dataset directory references from 'dataset' to 'datasets'
+  ([#10](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/10),
+  [`d19285d`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/d19285d9d8aa28339a7918cb1478f7f883f233a1))
+
+
 ## v1.0.1 (2026-03-03)
 
 ### Bug Fixes
