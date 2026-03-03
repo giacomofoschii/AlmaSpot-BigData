@@ -1,0 +1,71 @@
+# CHANGELOG
+
+<!-- version list -->
+
+## v1.0.0 (2026-03-03)
+
+### Bug Fixes
+
+- Add data generator and update dataset name
+  ([#7](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/7),
+  [`aa57caa`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/aa57caa5bd37508abf121e615cde93f15d96db4e))
+
+- Remove no_operation_mode ([#7](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/7),
+  [`aa57caa`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/aa57caa5bd37508abf121e615cde93f15d96db4e))
+
+- Update dateset name ([#7](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/7),
+  [`aa57caa`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/aa57caa5bd37508abf121e615cde93f15d96db4e))
+
+- Update dateset name ([#6](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/6),
+  [`e39ce6f`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/e39ce6f294570981714f2f569b0b99e6f4861821))
+
+### Chores
+
+- Add .gitattributes
+  ([`e53a9f3`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/e53a9f3dbdd3f61b2ff431cedf547905f7c2b415))
+
+- Add data generator ([#7](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/7),
+  [`aa57caa`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/aa57caa5bd37508abf121e615cde93f15d96db4e))
+
+- Add data generator ([#6](https://github.com/giacomofoschii/AlmaSpot-BigData/pull/6),
+  [`e39ce6f`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/e39ce6f294570981714f2f569b0b99e6f4861821))
+
+- Move dependabot file
+  ([`f89179f`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/f89179f793a8ac1bc2ee06cbea9e206e47f4df1a))
+
+- Remove no_operation_mode from semantic release step
+  ([`f2a11a6`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/f2a11a66db542d32648fad472b721fc443ebd560))
+
+- Update dependabot configuration
+  ([`cacad4d`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/cacad4d705a17062a42c333dae5d524fbfff5cb4))
+
+- Update dependabot schedule to run daily at 02 am
+  ([`ce91bb7`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/ce91bb7a51fc8c620c6499bc9efaa16fe5181a81))
+
+- Update pages to build on every push on main
+  ([`5e3a396`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/5e3a396e57ac1fc722a40c1ebc960b817f911823))
+
+- Update permissions and use RELEASE_PAT for GitHub token in release workflow
+  ([`f2a11a6`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/f2a11a66db542d32648fad472b721fc443ebd560))
+
+- **deps**: Bump actions/checkout from 4 to 6
+  ([`6d8e173`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/6d8e173c7502452b11b2ad875d00a01fcc251485))
+
+- **deps**: Bump actions/setup-java from 4 to 5
+  ([`239d370`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/239d370f70952e02e18e57077e78573fce7c8be3))
+
+- **deps**: Bump actions/setup-python from 4 to 6
+  ([`3f65876`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/3f658768f5c8ca5a4cec80776bd1c275a05809a5))
+
+- **deps**: Bump actions/upload-pages-artifact from 3 to 4
+  ([`3ddcd75`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/3ddcd755977ad0acbef9b1292d4010067ce10c9f))
+
+### Documentation
+
+- Revise README with additional details
+  ([`5995331`](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/59953315616d53833b0a497d10bc88d17ce0f4f5))
+
+
+## v0.1.0 (2026-01-19)
+
+- Initial Release
