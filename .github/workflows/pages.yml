@@ -22,6 +22,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Generate Scaladoc
+        run: |
+          chmod +x gradlew
+          ./gradlew scaladoc
+
+      - name: Merge Scaladoc into Jekyll
+        run: |
+          mkdir -p docs/api
+          cp -r build/docs/scaladoc/* docs/api/
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
