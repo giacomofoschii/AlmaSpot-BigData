@@ -55,4 +55,4 @@ jobs:
             @semantic-release/changelog
             @semantic-release/git
         env:
-          github_token: ${{ secrets.RELEASE_PAT }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PAT }}
