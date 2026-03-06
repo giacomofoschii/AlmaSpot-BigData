@@ -30,7 +30,17 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.RELEASE_PAT }}
 
-      - name: Python Semantic Release
-        uses: python-semantic-release/python-semantic-release@master
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
+          node-version: 'lts/*'
+
+      - name: Run Semantic Release
+        uses: cycjimmy/semantic-release-action@v4
+        with:
+          semantic_version: 23
+          extra_plugins: |
+            @semantic-release/changelog
+            @semantic-release/git
+        env:
           github_token: ${{ secrets.RELEASE_PAT }}

@@ -12,12 +12,6 @@ repos:
     hooks:
       - id: nbstripout
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.6
-    hooks:
-      - id: ruff
-        args: [ --fix ]
-
   - repo: https://github.com/jorisroovers/gitlint
     rev: v0.19.1
     hooks:
