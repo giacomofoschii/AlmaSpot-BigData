@@ -3,8 +3,7 @@ plugins {
     id 'scala'
     id 'idea'
     id 'com.gradleup.shadow' version '8.3.0'
-    id 'checkstyle'
-    id 'com.github.alisiikh.scalastyle' version '3.4.1'
+    id 'com.diffplug.spotless' version '5.17.1'
     id 'maven-publish'
 }
 
@@ -17,12 +16,6 @@ shadowJar {
 }
 
 javadoc { failOnError true }
-
-scalastyle {
-    config = file("${projectDir}/config/scalastyle_config.xml")
-    verbose = true
-    failOnWarning = false
-}
 
 repositories {
     mavenCentral()
@@ -61,6 +54,12 @@ test {
     // useJUnit()
     useJUnitPlatform()
     maxHeapSize = '1G'
+}
+
+spotless {
+    scala {
+        scalafmt('3.7.14').configFile('.scalafmt.conf')
+    }
 }
 
 // tasks to run by executing ./gradlew
