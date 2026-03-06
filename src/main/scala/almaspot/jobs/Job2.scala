@@ -1,4 +1,3 @@
 package almaspot.jobs
 
-object Job2 {
-}
+object Job2
