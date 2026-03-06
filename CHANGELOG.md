@@ -1,3 +1,12 @@
+# [1.1.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.0.2...v1.1.0) (2026-03-06)
+
+
+### Features
+
+* add initial implementation of Main and job objects ([f9140a4](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/f9140a431e4933672239c14623fbcee386c92193))
+* add release jar deployment and update CI ([16a626d](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/16a626da798ad10d2e1bdd528aff5e12f3bf5731))
+* added first jobs empty version ([d34380e](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/d34380e70d56fd7c933f8cec2d9f7189433fa62a))
+
 # CHANGELOG
 
 <!-- version list -->
