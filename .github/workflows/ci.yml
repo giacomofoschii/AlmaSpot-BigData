@@ -28,6 +28,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Spotless
+        run: ./gradlew spotlessApply
+
       - name: Run Checks
         run: ./gradlew check
 
