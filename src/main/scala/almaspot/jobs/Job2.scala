@@ -1,6 +1,7 @@
 package almaspot.jobs
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.sql.functions.{col, hour}
 import org.apache.spark.storage.StorageLevel
 
 object Job2 {
@@ -33,14 +34,17 @@ object Job2 {
       (row.getAs[String]("course_id"), (row.getAs[String]("room_id"), row.getAs[Double]("occupancy_rate_pct")))
     )
 
-    val rddSchedulePair = dfSchedule.rdd.map { row =>
-      val start = row.getAs[String]("start_time").split(":")(0).toInt
-      val end   = row.getAs[String]("end_time").split(":")(0).toInt
-      (row.getAs[String]("course_id"), end - start)
-    }
+    val rddSchedulePair = dfSchedule
+      .select(col("course_id"), hour(col("start_time")).alias("start_h"), hour(col("end_time")).alias("end_h"))
+      .rdd
+      .map { row =>
+        val start = row.getAs[Int]("start_h")
+        val end   = row.getAs[Int]("end_h")
+        (row.getAs[String]("course_id"), end - start)
+      }
 
     val rddFeaturesPair = dfFeatures.rdd.map { row =>
-      (row.getAs[String]("room_id"), (row.getAs[Double]("sq_meters"), row.getAs[String]("energy_class")))
+      (row.getAs[String]("room_id"), (row.getAs[Int]("sq_meters"), row.getAs[String]("energy_class")))
     }
 
     // pushdown corsi < 10% presenze
@@ -55,13 +59,13 @@ object Job2 {
 
     val rddWaste = joined2.map { case (_, ((courseId, duration), (sqM, enClass))) =>
       val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
-      val wastedKwh  = sqM * duration * multiplier
+      val wastedKwh  = (sqM * duration * multiplier).toDouble
       (wastedKwh, courseId) // KWh chiave ordinamento
     }
 
     // no caching e
     // reduce esplicito shuffle globale
-    val totalWasted = rddWaste.map(_._1).reduce(_ + _)
+    val totalWasted = rddWaste.map(_._1).fold(0.0)(_ + _)
     val ghostCount  = rddWaste.count()
 
     println(s"Corsi fantasma trovati: $ghostCount")
@@ -70,7 +74,7 @@ object Job2 {
     // shuffle massivo
     val topWasters = rddWaste.sortByKey(ascending = false).take(10)
 
-    println("\nTop 10 corsi con più spreco (V1):")
+    println("\nTop 10 corsi con piu' spreco (V1):")
     topWasters.zipWithIndex.foreach { case ((waste, courseId), idx) =>
       println(f"${idx + 1}. Corso: $courseId | Spreco: $waste%.2f kWh")
     }
@@ -92,17 +96,19 @@ object Job2 {
     )
     val rddGhostCourses = rddEfficiency.filter { case (_, (_, pct)) => pct < 10.0 }
 
-    val dictScheduleDuration = dfSchedule.rdd
+    val dictScheduleDuration = dfSchedule
+      .select(col("course_id"), hour(col("start_time")).alias("start_h"), hour(col("end_time")).alias("end_h"))
+      .rdd
       .map { row =>
-        val start = row.getAs[String]("start_time").split(":")(0).toInt
-        val end   = row.getAs[String]("end_time").split(":")(0).toInt
+        val start = row.getAs[Int]("start_h")
+        val end   = row.getAs[Int]("end_h")
         (row.getAs[String]("course_id"), end - start)
       }
       .collectAsMap()
 
     val dictFeatures = dfFeatures.rdd
       .map { row =>
-        (row.getAs[String]("room_id"), (row.getAs[Double]("sq_meters"), row.getAs[String]("energy_class")))
+        (row.getAs[String]("room_id"), (row.getAs[Int]("sq_meters"), row.getAs[String]("energy_class")))
       }
       .collectAsMap()
 
@@ -112,11 +118,11 @@ object Job2 {
 
     // incrocio dati in memoria no shuffle
     val rddWaste = rddGhostCourses.map { case (courseId, (roomId, _)) =>
-      val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0.0, "D"))
+      val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0, "D"))
       val duration       = bcScheduleDuration.value.getOrElse(courseId, 0)
 
       val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
-      val wastedKwh  = sqM * duration * multiplier
+      val wastedKwh  = (sqM * duration * multiplier).toDouble
       totalWastedAcc.add(wastedKwh)
 
       (wastedKwh, courseId)
@@ -132,7 +138,7 @@ object Job2 {
     // top 10 su ogni partizione uniti sul driver
     val topWasters = rddWaste.takeOrdered(10)(Ordering.by[(Double, String), Double](_._1).reverse)
 
-    println("\nTop 10 corsi con più spreco (V2):")
+    println("\nTop 10 corsi con piu' spreco (V2):")
     topWasters.zipWithIndex.foreach { case ((waste, courseId), idx) =>
       println(f"${idx + 1}. Corso: $courseId | Spreco: $waste%.2f kWh")
     }
