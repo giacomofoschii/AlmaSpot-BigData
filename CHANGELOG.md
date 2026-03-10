@@ -1,3 +1,13 @@
+# [1.2.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.1.0...v1.2.0) (2026-03-10)
+
+
+### Features
+
+* add Job 2 for energy waste analysis with version 1 and 2 ([bd7361f](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/bd7361f08c5c211254049dfcff2e16211dfe4ec7))
+* added job orchestration from main ([8e420a8](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/8e420a860afc3904db3f97a14a17e2ada3933edc))
+* fixed Job2 execution ([c83b66b](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/c83b66b766682d7d3f839922e8794fdfbd918495))
+* implement energy waste analysis with two execution versions ([8a3bc7b](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/8a3bc7bfc63f091472df693ffe73111c66496014))
+
 # [1.1.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.0.2...v1.1.0) (2026-03-06)
 
 
