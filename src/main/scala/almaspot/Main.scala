@@ -11,7 +11,7 @@ object Main {
       .builder()
       .appName("AlmaSpot_BigData_Pipeline")
       // Per testare in locale (fuori dal cluster) decommentare la riga sotto.
-      .master("local[*]")
+      // .master("local[*]")
       .getOrCreate()
 
     val sc = spark.sparkContext
@@ -33,6 +33,8 @@ object Main {
     // dfEfficiency.persist(StorageLevel.MEMORY_AND_DISK)
     // Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
     // dfEfficiency.unpersist()
+
+    scala.io.StdIn.readLine()
     spark.stop()
   }
 }
