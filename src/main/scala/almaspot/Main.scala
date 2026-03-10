@@ -22,7 +22,7 @@ object Main {
     val pathSchedule = if (args.length > 1) args(1) else "/home/jovyan/datasets/course_schedule.csv"
     val pathFeatures = if (args.length > 2) args(2) else "/home/jovyan/datasets/room_features.csv"
 
-    val jobType      = if (args.length > 3) args(3) else "all"
+    val jobType = if (args.length > 3) args(3) else "all"
 
     val dfWifi: DataFrame     = spark.read.option("header", "true").option("inferSchema", "true").csv(pathWifi)
     val dfSchedule: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathSchedule)
