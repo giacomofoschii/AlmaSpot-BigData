@@ -57,6 +57,11 @@ object Job1 {
       val timeV1 = (endV1 - startV1) / 1000.0
       println(f"Tempo esecuzione V1: $timeV1%.2f secondi")
 
+      println("\nSalvataggio del DataFrame V1 in CSV")
+      dfEfficiencyV1.repartition(1).write.mode("overwrite")
+        .option("header", "true")
+        .csv("output_job1_nonopt")
+      println("Salvataggio V1 completato")
     }
 
     // Versione 2: Ottimizzata con Broadcast Join e Adaptive Query Execution
@@ -116,6 +121,11 @@ object Job1 {
       val timeV2 = (endV2 - startV2) / 1000.0
       println(f"Tempo esecuzione V2: $timeV2%.2f secondi")
 
+      println("\nSalvataggio del DataFrame in CSV")
+      dfEfficiencyV2.coalesce(1).write.mode("overwrite")
+        .option("header", "true")
+        .csv("output_job1_opt")
+      println("Salvataggio V2 completato")
     }
   }
 
