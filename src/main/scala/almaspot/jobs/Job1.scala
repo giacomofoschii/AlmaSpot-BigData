@@ -17,7 +17,8 @@ object Job1 {
     *   \- "nonopt" per eseguire solo la versione non ottimizzata, "opt" per eseguire solo la versione ottimizzata,
     *   "all" per eseguire entrambe le versioni e confrontare i tempi di esecuzione.
     */
-  def run(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, jobType: String): Unit = {
+  def run(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, jobType: String): DataFrame = {
+    var finalResult: DataFrame = null
 
     // Versione 1: Non ottimizzata, con Shuffle e SortMergeJoin
     if (jobType == "nonopt" || jobType == "all") {
@@ -74,6 +75,8 @@ object Job1 {
         .option("header", "true")
         .csv("output_job1_nonopt")
       println("Salvataggio V1 completato")
+
+      finalResult = dfEfficiencyV1
     }
 
     // Versione 2: Ottimizzata con Broadcast Join e Adaptive Query Execution
@@ -151,7 +154,15 @@ object Job1 {
         .option("header", "true")
         .csv("output_job1_opt")
       println("Salvataggio V2 completato")
+
+      finalResult = dfEfficiencyV2
     }
+
+    if (finalResult == null) {
+      throw new IllegalArgumentException(s"jobType non valido: $jobType")
+    }
+
+    finalResult
   }
 
 }

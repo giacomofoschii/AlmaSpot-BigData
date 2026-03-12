@@ -2,8 +2,8 @@ package almaspot
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.storage.StorageLevel
-
 import almaspot.jobs.{Job1, Job2}
+import scala.language.postfixOps
 
 object Main {
   def main(args: Array[String]): Unit = {
@@ -28,11 +28,10 @@ object Main {
     val dfSchedule: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathSchedule)
     val dfFeatures: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathFeatures)
 
-    Job1.run(spark, dfWifi, dfSchedule, jobType)
-    // val dfEfficiency = Job1.run(spark, dfWifi, dfSchedule)
-    // dfEfficiency.persist(StorageLevel.MEMORY_AND_DISK)
+    val dfEfficiency = Job1.run(spark, dfWifi, dfSchedule, jobType)
+    dfEfficiency.persist(StorageLevel.MEMORY_AND_DISK)
     // Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
-    // dfEfficiency.unpersist()
+    dfEfficiency.unpersist()
 
     scala.io.StdIn.readLine()
     spark.stop()
