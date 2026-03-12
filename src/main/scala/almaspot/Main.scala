@@ -5,7 +5,19 @@ import org.apache.spark.storage.StorageLevel
 import almaspot.jobs.{Job1, Job2}
 import scala.language.postfixOps
 
+/** Main entry point for the AlmaSpot Big Data Pipeline.
+  */
 object Main {
+
+  /** Main method to execute the pipeline.
+    *
+    * @param args
+    *   command-line arguments for input file paths and job type.
+    *   - args(0): path to wifi_logs.csv (default: /home/jovyan/datasets/wifi_logs.csv)
+    *   - args(1): path to course_schedule.csv (default: /home/jovyan/datasets/course_schedule.csv)
+    *   - args(2): path to room_features.csv (default: /home/jovyan/datasets/room_features.csv)
+    *   - args(3): job type to run (default: "all", options: "job1", "job2")
+    */
   def main(args: Array[String]): Unit = {
     val spark = SparkSession
       .builder()
