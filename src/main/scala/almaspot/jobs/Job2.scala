@@ -4,8 +4,24 @@ import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions.{col, hour}
 import org.apache.spark.storage.StorageLevel
 
+/** Job2: Ghost course analysis and energy waste estimation.
+  *
+  * Goal: Identify "ghost courses" (occupancy < 10%) and estimate energy waste based on room features and course
+  * duration.
+  */
 object Job2 {
 
+  /** Run the ghost course analysis and energy waste estimation.
+    *
+    * @param spark
+    *   SparkSession for distributed processing
+    * @param dfEfficiency
+    *   DataFrame with course_id, room_id, occupancy_rate_pct
+    * @param dfSchedule
+    *   DataFrame with course_id, start_time, end_time
+    * @param dfFeatures
+    *   DataFrame with room_id, sq_meters, energy_class
+    */
   def run(
       spark: SparkSession,
       dfEfficiency: DataFrame,
@@ -25,6 +41,15 @@ object Job2 {
     println(s"\nTempo di esecuzione V2: ${(endV2 - startV2) / 1000.0} secondi")
   }
 
+  /** Version 1: Baseline implementation with multiple joins and global shuffle.
+    *
+    * @param dfEfficiency
+    *   DataFrame with course_id, room_id, occupancy_rate_pct
+    * @param dfSchedule
+    *   DataFrame with course_id, start_time, end_time
+    * @param dfFeatures
+    *   DataFrame with room_id, sq_meters, energy_class
+    */
   private def runV1(
       dfEfficiency: DataFrame,
       dfSchedule: DataFrame,
@@ -80,6 +105,17 @@ object Job2 {
     }
   }
 
+  /** Version 2: Optimized implementation with broadcast variables and reduced shuffling.
+    *
+    * @param spark
+    *   SparkSession for distributed processing
+    * @param dfEfficiency
+    *   DataFrame with course_id, room_id, occupancy_rate_pct
+    * @param dfSchedule
+    *   DataFrame with course_id, start_time, end_time
+    * @param dfFeatures
+    *   DataFrame with room_id, sq_meters, energy_class
+    */
   private def runV2(
       spark: SparkSession,
       dfEfficiency: DataFrame,
