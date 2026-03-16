@@ -1,3 +1,18 @@
+# [1.4.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.3.0...v1.4.0) (2026-03-16)
+
+
+### Bug Fixes
+
+* enable Job2 execution in Main.scala ([2e5b205](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/2e5b2050fa11661e5edee3d136dc1d469f5fd1d7))
+* update docker-compose and Jupyter notebooks ([63f98c1](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/63f98c1539a580284b5fee0a022f82f7d4ba0416))
+* updated energy waste python job ([78ec192](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/78ec192d4d6706b76b6a02566f4edcb14f515dbf))
+
+
+### Features
+
+* enhance Job2 and Main with documentation ([2a7631c](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/2a7631ca356f25747d4d477b6b0f1fa3f145d951))
+* updated main class entry point in python notebook ([14efb25](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/14efb25fc5ec96e552d9ed0cbcc147ba3046236b))
+
 # [1.3.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.2.0...v1.3.0) (2026-03-16)
 
 
