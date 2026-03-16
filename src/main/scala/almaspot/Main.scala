@@ -42,7 +42,7 @@ object Main {
 
     val dfEfficiency = Job1.run(spark, dfWifi, dfSchedule, jobType)
     dfEfficiency.persist(StorageLevel.MEMORY_AND_DISK)
-    // Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
+    Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
     dfEfficiency.unpersist()
 
     scala.io.StdIn.readLine()
