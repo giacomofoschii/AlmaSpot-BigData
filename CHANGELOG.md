@@ -1,3 +1,18 @@
+# [1.3.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.2.0...v1.3.0) (2026-03-16)
+
+
+### Bug Fixes
+
+* add spotless check ([b447b76](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/b447b761b13aa632f9e9ed040754a690a2102109))
+
+
+### Features
+
+* add non-optimized job for efficiency analysis ([5ee47bb](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/5ee47bbde1ed8f4c98b7fb972c1c1f75864d0c34))
+* add optimized job for efficiency analysis ([8fd4ec4](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/8fd4ec4de33c6ce333819428cb0ec8d4ec625ab5))
+* add scala implementation of job ([4bf8103](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/4bf81036aa30acb03caf698a96d123095bf79b3b))
+* aligned python notebook to scala code ([202b587](https://github.com/giacomofoschii/AlmaSpot-BigData/commit/202b5870926559eabe59029e5323b1ff978e2478))
+
 # [1.2.0](https://github.com/giacomofoschii/AlmaSpot-BigData/compare/v1.1.0...v1.2.0) (2026-03-10)
 
 
