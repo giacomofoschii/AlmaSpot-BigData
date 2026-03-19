@@ -2,8 +2,6 @@ package almaspot.jobs
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
-import org.apache.spark.storage.StorageLevel
-import almaspot.utils.Commons
 import almaspot.utils.Commons.getVelocityAndCSV
 
 /** Job2: Ghost course analysis and energy waste estimation.
