@@ -14,10 +14,8 @@ object Main {
     *
     * @param args
     *   command-line arguments for input file paths and job type.
-    *   - args(0): path to wifi_logs.csv (default: /home/jovyan/datasets/wifi_logs.csv)
-    *   - args(1): path to course_schedule.csv (default: /home/jovyan/datasets/course_schedule.csv)
-    *   - args(2): path to room_features.csv (default: /home/jovyan/datasets/room_features.csv)
-    *   - args(3): job type to run (default: "all", options: "job1", "job2")
+    *   - args(0): mode (e.g., "local", "cluster")
+    *   - args(1): job type ("no-opt" for non-optimized, "opt" for optimized)
     */
   def main(args: Array[String]): Unit = {
     val spark = SparkSession
@@ -32,9 +30,9 @@ object Main {
 
     // (default: "local")
     val mode    = if (args.length > 0) args(0) else "local"
-    val jobType = if (args.length > 1) args(1) else "all"
+    val jobType = if (args.length > 1) args(1) else "opt"
 
-    println(s"AlmaSpot Pipeline started in: ${mode.toUpperCase}")
+    println(s"AlmaSpot Pipeline started in: ${mode.toUpperCase}, mode: ${jobType.toUpperCase}")
 
     val pathWifi     = Commons.getDatasetPath(mode, "wifi_logs.csv")
     val pathSchedule = Commons.getDatasetPath(mode, "course_schedule.csv")
@@ -44,10 +42,15 @@ object Main {
     val dfSchedule: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathSchedule)
     val dfFeatures: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathFeatures)
 
-    val dfEfficiency = Job1.run(spark, dfWifi, dfSchedule, jobType)
-    dfEfficiency.persist(StorageLevel.MEMORY_AND_DISK)
-    Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
-    dfEfficiency.unpersist()
+    if (jobType == "no-opt") {
+      val dfEfficiency = Job1.runV1(spark, dfWifi, dfSchedule, mode)
+      Job2.runV1(spark, dfEfficiency, dfSchedule, dfFeatures, mode)
+    } else if (jobType == "opt") {
+      val dfEfficiency = Job1.runV2(spark, dfWifi, dfSchedule, mode)
+      Job2.runV2(spark, dfEfficiency, dfSchedule, dfFeatures, mode)
+    } else {
+      println(s"Tipo di job non riconosciuto: $jobType. Opzioni valide: 'no-opt', 'opt'.")
+    }
 
     spark.stop()
   }
