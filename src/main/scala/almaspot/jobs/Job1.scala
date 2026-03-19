@@ -118,7 +118,7 @@ object Job1 {
       .drop("real_students")
       .withColumnRenamed("real_students_clean", "real_students")
 
-    getVelocityAndCSV(dfEfficiencyV2, mode, "1", jobType)
+    getVelocityAndCSV(dfEfficiencyV2, mode, "1", opt = true)
 
     dfEfficiencyV2
   }
