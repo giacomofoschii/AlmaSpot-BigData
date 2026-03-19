@@ -1,8 +1,10 @@
 package almaspot.jobs
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
-import org.apache.spark.sql.functions.{col, hour}
+import org.apache.spark.sql.functions._
 import org.apache.spark.storage.StorageLevel
+import almaspot.utils.Commons
+import almaspot.utils.Commons.getVelocityAndCSV
 
 /** Job2: Ghost course analysis and energy waste estimation.
   *
@@ -11,7 +13,7 @@ import org.apache.spark.storage.StorageLevel
   */
 object Job2 {
 
-  /** Run the ghost course analysis and energy waste estimation.
+  /** Version 1: Baseline implementation with multiple joins and global shuffle.
     *
     * @param spark
     *   SparkSession for distributed processing
@@ -21,40 +23,19 @@ object Job2 {
     *   DataFrame with course_id, start_time, end_time
     * @param dfFeatures
     *   DataFrame with room_id, sq_meters, energy_class
+    * @param mode
+    *   Execution mode (e.g., "local", "cluster") for logging purposes.
     */
-  def run(
+  def runV1(
       spark: SparkSession,
       dfEfficiency: DataFrame,
       dfSchedule: DataFrame,
-      dfFeatures: DataFrame
+      dfFeatures: DataFrame,
+      mode: String
   ): Unit = {
-    val startV1 = System.currentTimeMillis()
-    runV1(dfEfficiency, dfSchedule, dfFeatures)
-    val endV1 = System.currentTimeMillis()
+    import spark.implicits._
+    println("\n=== Esecuzione job 2 - versione 1 (non ottimizzato) ===")
 
-    println(s"\nTempo di esecuzione V1: ${(endV1 - startV1) / 1000.0} secondi")
-
-    val startV2 = System.currentTimeMillis()
-    runV2(spark, dfEfficiency, dfSchedule, dfFeatures)
-    val endV2 = System.currentTimeMillis()
-
-    println(s"\nTempo di esecuzione V2: ${(endV2 - startV2) / 1000.0} secondi")
-  }
-
-  /** Version 1: Baseline implementation with multiple joins and global shuffle.
-    *
-    * @param dfEfficiency
-    *   DataFrame with course_id, room_id, occupancy_rate_pct
-    * @param dfSchedule
-    *   DataFrame with course_id, start_time, end_time
-    * @param dfFeatures
-    *   DataFrame with room_id, sq_meters, energy_class
-    */
-  private def runV1(
-      dfEfficiency: DataFrame,
-      dfSchedule: DataFrame,
-      dfFeatures: DataFrame
-  ): Unit = {
     val rddEfficiency = dfEfficiency.rdd.map(row =>
       (row.getAs[String]("course_id"), (row.getAs[String]("room_id"), row.getAs[Double]("occupancy_rate_pct")))
     )
@@ -88,21 +69,13 @@ object Job2 {
       (wastedKwh, courseId) // KWh chiave ordinamento
     }
 
-    // no caching e
-    // reduce esplicito shuffle globale
-    val totalWasted = rddWaste.map(_._1).fold(0.0)(_ + _)
-    val ghostCount  = rddWaste.count()
+    val dfWaste = rddWaste
+      .map { case (wastedKwh, courseId) =>
+        (courseId, wastedKwh)
+      }
+      .toDF("course_id", "wasted_kwh")
 
-    println(s"Corsi fantasma trovati: $ghostCount")
-    println(f"Spreco energetico totale: $totalWasted%.2f kWh")
-
-    // shuffle massivo
-    val topWasters = rddWaste.sortByKey(ascending = false).take(10)
-
-    println("\nTop 10 corsi con piu' spreco (V1):")
-    topWasters.zipWithIndex.foreach { case ((waste, courseId), idx) =>
-      println(f"${idx + 1}. Corso: $courseId | Spreco: $waste%.2f kWh")
-    }
+    getVelocityAndCSV(dfWaste, mode, "2", opt = false)
   }
 
   /** Version 2: Optimized implementation with broadcast variables and reduced shuffling.
@@ -115,14 +88,19 @@ object Job2 {
     *   DataFrame with course_id, start_time, end_time
     * @param dfFeatures
     *   DataFrame with room_id, sq_meters, energy_class
+    * @param mode
+    *   Execution mode (e.g., "local", "cluster") for logging purposes.
     */
-  private def runV2(
+  def runV2(
       spark: SparkSession,
       dfEfficiency: DataFrame,
       dfSchedule: DataFrame,
-      dfFeatures: DataFrame
+      dfFeatures: DataFrame,
+      mode: String
   ): Unit = {
+    import spark.implicits._
     val sc = spark.sparkContext
+    println("\n=== Esecuzione job 2 - versione 2 (ottimizzata) ===")
 
     // accumulatore per spreco (no reduce globale)
     val totalWastedAcc = sc.doubleAccumulator("TotalWastedKwh")
@@ -164,21 +142,12 @@ object Job2 {
       (wastedKwh, courseId)
     }
 
-    rddWaste.persist(StorageLevel.MEMORY_AND_DISK)
-    val ghostCount = rddWaste.count()
+    val dfWaste = rddWaste
+      .map { case (wastedKwh, courseId) =>
+        (courseId, wastedKwh)
+      }
+      .toDF("course_id", "wasted_kwh")
 
-    println(s"Corsi fantasma trovati: $ghostCount")
-    // lettura dal drive
-    println(f"Spreco energetico totale: ${totalWastedAcc.value}%.2f kWh")
-
-    // top 10 su ogni partizione uniti sul driver
-    val topWasters = rddWaste.takeOrdered(10)(Ordering.by[(Double, String), Double](_._1).reverse)
-
-    println("\nTop 10 corsi con piu' spreco (V2):")
-    topWasters.zipWithIndex.foreach { case ((waste, courseId), idx) =>
-      println(f"${idx + 1}. Corso: $courseId | Spreco: $waste%.2f kWh")
-    }
-
-    rddWaste.unpersist()
+    getVelocityAndCSV(dfWaste, mode, "2", opt = true)
   }
 }
