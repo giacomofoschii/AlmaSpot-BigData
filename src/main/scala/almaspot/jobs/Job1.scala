@@ -15,6 +15,8 @@ object Job1 {
     *   i log delle connessioni WiFi, con timestamp, device_id, user_id e room_id.
     * @param dfSchedule
     *   i corsi con i rispettivi orari, data della settimana, aule e numero di studenti attesi.
+    * @param mode
+    *   la modalità di esecuzione (local, remote, shared) per determinare i percorsi dei dataset e degli output.
     * @return
     *   un DataFrame con course_id, room_id, expected_students, real_students e occupancy_rate_pct (percentuale di
     *   occupazione).
