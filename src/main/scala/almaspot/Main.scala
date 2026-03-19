@@ -3,6 +3,7 @@ package almaspot
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.storage.StorageLevel
 import almaspot.jobs.{Job1, Job2}
+import almaspot.utils.Commons
 import scala.language.postfixOps
 
 /** Main entry point for the AlmaSpot Big Data Pipeline.
@@ -29,12 +30,15 @@ object Main {
     val sc = spark.sparkContext
     sc.setLogLevel("ERROR")
 
-    // Se non vengono passati argomenti, usa di default i percorsi di Docker
-    val pathWifi     = if (args.length > 0) args(0) else "/home/jovyan/datasets/wifi_logs.csv"
-    val pathSchedule = if (args.length > 1) args(1) else "/home/jovyan/datasets/course_schedule.csv"
-    val pathFeatures = if (args.length > 2) args(2) else "/home/jovyan/datasets/room_features.csv"
+    // (default: "local")
+    val mode    = if (args.length > 0) args(0) else "local"
+    val jobType = if (args.length > 1) args(1) else "all"
 
-    val jobType = if (args.length > 3) args(3) else "all"
+    println(s"AlmaSpot Pipeline started in: ${mode.toUpperCase}")
+
+    val pathWifi     = Commons.getDatasetPath(mode, "wifi_logs.csv")
+    val pathSchedule = Commons.getDatasetPath(mode, "course_schedule.csv")
+    val pathFeatures = Commons.getDatasetPath(mode, "room_features.csv")
 
     val dfWifi: DataFrame     = spark.read.option("header", "true").option("inferSchema", "true").csv(pathWifi)
     val dfSchedule: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathSchedule)
@@ -45,7 +49,6 @@ object Main {
     Job2.run(spark, dfEfficiency, dfSchedule, dfFeatures)
     dfEfficiency.unpersist()
 
-    scala.io.StdIn.readLine()
     spark.stop()
   }
 }
