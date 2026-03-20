@@ -43,10 +43,18 @@ object Main {
     val dfFeatures: DataFrame = spark.read.option("header", "true").option("inferSchema", "true").csv(pathFeatures)
 
     if (jobType == "no-opt") {
-      val dfEfficiency = Job1.runV1(spark, dfWifi, dfSchedule, mode)
+      Job1.runV1(spark, dfWifi, dfSchedule, mode)
+      val dfEfficiency = spark.read
+        .option("header", "true")
+        .option("inferSchema", "true")
+        .csv(Commons.getDatasetPath(mode, "output_job1_no-opt"))
       Job2.runV1(spark, dfEfficiency, dfSchedule, dfFeatures, mode)
     } else if (jobType == "opt") {
-      val dfEfficiency = Job1.runV2(spark, dfWifi, dfSchedule, mode)
+      Job1.runV2(spark, dfWifi, dfSchedule, mode)
+      val dfEfficiency = spark.read
+        .option("header", "true")
+        .option("inferSchema", "true")
+        .csv(Commons.getDatasetPath(mode, "output_job1_opt"))
       Job2.runV2(spark, dfEfficiency, dfSchedule, dfFeatures, mode)
     } else {
       println(s"Tipo di job non riconosciuto: $jobType. Opzioni valide: 'no-opt', 'opt'.")
