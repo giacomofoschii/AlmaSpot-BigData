@@ -74,7 +74,7 @@ object Job1 {
       .withColumn("date", to_date(col("timestamp")))
       .withColumn("hour", hour(col("timestamp")))
       .withColumn("day_of_week_spark", dayofweek(col("timestamp")) - 2)
-      .select("user_id", "room_id", "hour", "day_of_week_spark")
+      .select("user_id", "room_id", "date", "hour", "day_of_week_spark")
 
     val dfScheduleV2 = dfSchedule
       .withColumn("start_hour", hour(col("start_time")))
@@ -98,15 +98,15 @@ object Job1 {
 
     // Two-Phase aggregation
     val dfDailyPresences = dfJoinedV2
-      .groupBy("course_id", "date")
+      .groupBy("course_id", "room_id", "date")
       .agg(approx_count_distinct("user_id", 0.05).alias("daily_students"))
-    val dfPresences = dfDailyPresences.groupBy("course_id").agg(avg("daily_students").alias("real_students"))
+    val dfPresences = dfDailyPresences.groupBy("course_id", "room_id").agg(avg("daily_students").alias("real_students"))
 
     // Left join sul risultato aggregato
     val dfEfficiencyV2 = dfScheduleV2
       .join(
         dfPresences,
-        Seq("course_id"),
+        Seq("course_id", "room_id"),
         "left"
       )
       .withColumn(
