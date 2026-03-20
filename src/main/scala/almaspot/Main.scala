@@ -1,7 +1,6 @@
 package almaspot
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
-import org.apache.spark.storage.StorageLevel
 import almaspot.jobs.{Job1, Job2}
 import almaspot.utils.Commons
 import scala.language.postfixOps

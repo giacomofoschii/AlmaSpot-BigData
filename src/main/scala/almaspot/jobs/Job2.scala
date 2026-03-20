@@ -4,14 +4,14 @@ import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import almaspot.utils.Commons.getVelocityAndCSV
 
-/** Job2: Ghost course analysis and energy waste estimation.
+/** Job2: ghost course analysis and energy waste estimation.
   *
-  * Goal: Identify "ghost courses" (occupancy < 10%) and estimate energy waste based on room features and course
+  * Goal: identify "ghost courses" (occupancy < 10%) and estimate energy waste based on room features and course
   * duration.
   */
 object Job2 {
 
-  /** Version 1: Baseline implementation with multiple joins and global shuffle.
+  /** Version 1: baseline implementation with multiple joins and global shuffle.
     *
     * @param spark
     *   SparkSession for distributed processing
@@ -22,7 +22,7 @@ object Job2 {
     * @param dfFeatures
     *   DataFrame with room_id, sq_meters, energy_class
     * @param mode
-    *   Execution mode (e.g., "local", "cluster") for logging purposes.
+    *   Execution mode (e.g., "local", "remote", "shared") for logging purposes.
     */
   def runV1(
       spark: SparkSession,
@@ -81,7 +81,7 @@ object Job2 {
     getVelocityAndCSV(dfWaste, mode, "2", opt = false)
   }
 
-  /** Version 2: Optimized implementation with broadcast variables and reduced shuffling.
+  /** Version 2: optimized implementation with broadcast variables and reduced shuffling.
     *
     * @param spark
     *   SparkSession for distributed processing
@@ -92,7 +92,7 @@ object Job2 {
     * @param dfFeatures
     *   DataFrame with room_id, sq_meters, energy_class
     * @param mode
-    *   Execution mode (e.g., "local", "cluster") for logging purposes.
+    *   Execution mode (e.g., "local", "remote", "shared") for logging purposes.
     */
   def runV2(
       spark: SparkSession,
