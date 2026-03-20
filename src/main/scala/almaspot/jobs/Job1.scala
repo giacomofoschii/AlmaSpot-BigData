@@ -119,6 +119,7 @@ object Job1 {
       )
       .drop("real_students")
       .withColumnRenamed("real_students_clean", "real_students")
+      .select("course_id", "room_id", "expected_students", "real_students", "occupancy_rate_pct")
 
     getVelocityAndCSV(dfEfficiencyV2, mode, "1", opt = true)
 
