@@ -4,22 +4,25 @@ import almaspot.utils.Commons.getVelocityAndCSV
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.{DataFrame, SparkSession}
 
+/** Job1: classroom efficiency analysis based on Wi-Fi presence.
+  *
+  * Goal: calculate the efficiency of classrooms based on the actual presence of students, estimated by counting the
+  * users connected to Wi-Fi during course hours, compared to the expected presence.
+  */
 object Job1 {
 
-  /** Calcola l'efficienza delle aule in base alla presenza reale degli studenti rispetto a quella attesa. La presenza
-    * reale viene stimata contando gli utenti connessi al WiFi durante l'orario del corso.
+  /** Version 1: baseline implementation without optimizations, relying on standard joins and shuffles.
     *
     * @param spark
-    *   il SparkSession per eseguire le operazioni di DataFrame.
+    *   SparkSession for distributed processing
     * @param dfWifi
-    *   i log delle connessioni WiFi, con timestamp, device_id, user_id e room_id.
+    *   DataFrame with Wi-Fi connection logs (timestamp, user_id, room_id)
     * @param dfSchedule
-    *   i corsi con i rispettivi orari, data della settimana, aule e numero di studenti attesi.
+    *   DataFrame with course schedules (course_id, room_id, day_of_week, start_time, end_time, expected_students)
     * @param mode
-    *   la modalità di esecuzione (local, remote, shared) per determinare i percorsi dei dataset e degli output.
+    *   Execution mode (e.g., "local", "remote", "shared") for logging purposes.
     * @return
-    *   un DataFrame con course_id, room_id, expected_students, real_students e occupancy_rate_pct (percentuale di
-    *   occupazione).
+    *   DataFrame with course_id, room_id, expected_students, real_students, occupancy_rate_pct
     */
   def runV1(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, mode: String): DataFrame = {
     // Versione 1: Non ottimizzata, con Shuffle e SortMergeJoin
@@ -61,6 +64,19 @@ object Job1 {
     dfEfficiencyV1
   }
 
+  /** Version 2: Optimized implementation using Broadcast Joins and targeted column pruning.
+    *
+    * @param spark
+    *   SparkSession for distributed processing
+    * @param dfWifi
+    *   DataFrame with Wi-Fi connection logs (timestamp, user_id, room_id)
+    * @param dfSchedule
+    *   DataFrame with course schedules (course_id, room_id, day_of_week, start_time, end_time, expected_students)
+    * @param mode
+    *   Execution mode (e.g., "local", "remote", "shared") for logging purposes.
+    * @return
+    *   DataFrame with course_id, room_id, expected_students, real_students, occupancy_rate_pct
+    */
   def runV2(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, mode: String): DataFrame = {
     println("\n=== Esecuzione job 1 - versione 2 (ottimizzata) ===")
 
