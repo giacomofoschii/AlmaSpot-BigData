@@ -112,21 +112,21 @@ object Job1 {
       )
       .drop(dfScheduleV2("room_id"))
 
-    val dfUniqueUsers = dfJoinedV2.dropDuplicates("course_id", "room_id", "date", "user_id")
+    val dfUniqueUsers = dfJoinedV2.dropDuplicates("course_id", "room_id", "expected_students", "date", "user_id")
 
     // Two-Phase aggregation
     val dfDailyPresences = dfUniqueUsers
-      .groupBy("course_id", "room_id", "date")
+      .groupBy("course_id", "room_id", "expected_students", "date")
       .agg(count("user_id").alias("daily_students"))
     val dfPresences = dfDailyPresences
-      .groupBy("course_id", "room_id")
+      .groupBy("course_id", "room_id", "expected_students")
       .agg(avg("daily_students").alias("real_students"))
 
     // Left join sul risultato aggregato
     val dfEfficiencyV2 = dfScheduleV2
       .join(
         dfPresences,
-        Seq("course_id", "room_id"),
+        Seq("course_id", "room_id", "expected_students"),
         "left"
       )
       .withColumn(
