@@ -51,13 +51,15 @@ object Job1 {
     val dfJoinedV1 = dfScheduleV1.join(dfWifiV1, joinConditionsV1, "left")
 
     val dfDailyPresences = dfJoinedV1
-      .groupBy(col("course_id"), dfScheduleV1("room_id"), col("expected_students"), col("date"))
+      .groupBy(col("course_id"), dfScheduleV1("room_id"), col("expected_students"), col("date"), col("start_hour"))
       .agg(countDistinct("user_id").alias("daily_students"))
 
     val dfEfficiencyV1 = dfDailyPresences
-      .groupBy("course_id", "room_id", "expected_students")
+      .groupBy("course_id", "room_id", "expected_students", "start_hour")
       .agg(avg("daily_students").alias("real_students"))
       .withColumn("occupancy_rate_pct", round((col("real_students") / col("expected_students")) * 100, 2))
+      .withColumnRenamed("start_hour", "start_h")
+      .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
 
     getVelocityAndCSV(dfEfficiencyV1, mode, "1", opt = false)
 
@@ -116,17 +118,17 @@ object Job1 {
 
     // Two-Phase aggregation
     val dfDailyPresences = dfUniqueUsers
-      .groupBy("course_id", "room_id", "expected_students", "date")
+      .groupBy("course_id", "room_id", "expected_students", "date", "start_hour")
       .agg(count("user_id").alias("daily_students"))
     val dfPresences = dfDailyPresences
-      .groupBy("course_id", "room_id", "expected_students")
+      .groupBy("course_id", "room_id", "expected_students", "start_hour")
       .agg(avg("daily_students").alias("real_students"))
 
     // Left join sul risultato aggregato
     val dfEfficiencyV2 = dfScheduleV2
       .join(
         dfPresences,
-        Seq("course_id", "room_id", "expected_students"),
+        Seq("course_id", "room_id", "expected_students", "start_hour"),
         "left"
       )
       .withColumn(
@@ -139,7 +141,8 @@ object Job1 {
       )
       .drop("real_students")
       .withColumnRenamed("real_students_clean", "real_students")
-      .select("course_id", "room_id", "expected_students", "real_students", "occupancy_rate_pct")
+      .withColumnRenamed("start_hour", "start_h")
+      .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
 
     getVelocityAndCSV(dfEfficiencyV2, mode, "1", opt = true)
 

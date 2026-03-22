@@ -35,7 +35,10 @@ object Job2 {
     println("\n=== Esecuzione job 2 - versione 1 (non ottimizzato) ===")
 
     val rddEfficiency = dfEfficiency.rdd.map(row =>
-      ((row.getAs[String]("course_id"), row.getAs[String]("room_id")), row.getAs[Double]("occupancy_rate_pct"))
+      (
+        (row.getAs[String]("course_id"), row.getAs[String]("room_id"), row.getAs[Int]("start_h")),
+        row.getAs[Double]("occupancy_rate_pct")
+      )
     )
 
     val rddSchedulePair = dfSchedule
@@ -49,7 +52,7 @@ object Job2 {
       .map { row =>
         val start = row.getAs[Int]("start_h")
         val end   = row.getAs[Int]("end_h")
-        ((row.getAs[String]("course_id"), row.getAs[String]("room_id")), end - start)
+        ((row.getAs[String]("course_id"), row.getAs[String]("room_id"), start), end - start)
       }
 
     val rddFeaturesPair = dfFeatures.rdd.map { row =>
@@ -62,7 +65,7 @@ object Job2 {
     val joined1 = rddGhostCourses
       .join(rddSchedulePair)
       // roomid nuova chiave
-      .map { case ((cId, rId), (_, duration)) => (rId, (cId, duration)) }
+      .map { case ((cId, rId, sH), (_, duration)) => (rId, (cId, duration)) }
 
     val joined2 = joined1.join(rddFeaturesPair)
 
@@ -109,7 +112,10 @@ object Job2 {
     val totalWastedAcc = sc.doubleAccumulator("TotalWastedKwh")
 
     val rddEfficiency = dfEfficiency.rdd.map(row =>
-      ((row.getAs[String]("course_id"), row.getAs[String]("room_id")), row.getAs[Double]("occupancy_rate_pct"))
+      (
+        (row.getAs[String]("course_id"), row.getAs[String]("room_id"), row.getAs[Int]("start_h")),
+        row.getAs[Double]("occupancy_rate_pct")
+      )
     )
     val rddGhostCourses = rddEfficiency.filter { case (_, pct) => pct < 10.0 }
 
@@ -124,7 +130,7 @@ object Job2 {
       .map { row =>
         val start = row.getAs[Int]("start_h")
         val end   = row.getAs[Int]("end_h")
-        ((row.getAs[String]("course_id"), row.getAs[String]("room_id")), end - start)
+        ((row.getAs[String]("course_id"), row.getAs[String]("room_id"), start), end - start)
       }
       .collectAsMap()
 
@@ -139,9 +145,9 @@ object Job2 {
     val bcFeatures         = sc.broadcast(dictFeatures)
 
     // incrocio dati in memoria no shuffle
-    val rddWaste = rddGhostCourses.map { case ((courseId, roomId), _) =>
+    val rddWaste = rddGhostCourses.map { case ((courseId, roomId, startH), _) =>
       val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0, "D"))
-      val duration       = bcScheduleDuration.value.getOrElse((courseId, roomId), 0)
+      val duration       = bcScheduleDuration.value.getOrElse((courseId, roomId, startH), 0)
 
       val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
       val wastedKwh  = (sqM * duration * multiplier).toDouble
