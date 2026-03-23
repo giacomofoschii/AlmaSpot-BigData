@@ -81,7 +81,7 @@ object Job2 {
     dfWaste.orderBy(col("wasted_kwh").desc).show(10)
 
     val outPath = getDatasetPath(mode, "output_job2_no-opt")
-    dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+    dfWaste.repartition(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
     println(f"Job2 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
   }
