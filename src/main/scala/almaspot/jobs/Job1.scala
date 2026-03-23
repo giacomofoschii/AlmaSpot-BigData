@@ -56,8 +56,8 @@ object Job1 {
 
     val dfEfficiencyV1 = dfDailyPresences
       .groupBy("course_id", "room_id", "expected_students", "start_hour")
-      .agg(avg("daily_students").alias("real_students"))
-      .withColumn("occupancy_rate_pct", round((col("real_students") / col("expected_students")) * 100, 2))
+      .agg(avg("daily_students").alias("avg_students"))
+      .withColumn("occupancy_rate_pct", round((col("avg_students") / col("expected_students")) * 100, 2))
       .withColumnRenamed("start_hour", "start_h")
 
     val t0 = System.currentTimeMillis()
@@ -148,15 +148,36 @@ object Job1 {
         round((col("real_students") / col("expected_students")) * 100, 2)
       )
       .withColumnRenamed("start_hour", "start_h")
-      .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
+      .withColumnRenamed("real_students", "avg_students")
+      .select("course_id", "room_id", "start_h", "expected_students", "avg_students", "occupancy_rate_pct")
 
     dfEfficiencyV2.persist(StorageLevel.MEMORY_AND_DISK)
 
     val t0 = System.currentTimeMillis()
     dfEfficiencyV2.write.format("noop").mode("overwrite").save()
     println(f"Tempo di esecuzione logica di calcolo: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+
+    val orderedRdd = dfEfficiencyV2.rdd
+      .map(row =>
+        (
+          row.getAs[Double]("occupancy_rate_pct"),
+          row.getAs[String]("course_id"),
+          row.getAs[String]("room_id"),
+          row.getAs[Int]("start_h"),
+          row.getAs[Int]("expected_students"),
+          row.getAs[Double]("avg_students")
+        )
+      )
+      .takeOrdered(10)(Ordering.by(_._1))
+
     println("\nTop 10 corsi meno frequentati:")
-    dfEfficiencyV2.orderBy(col("occupancy_rate_pct").asc).show(10)
+    println("+---------+-------+-------+---------+-------+------------------+")
+    println("|course_id|room_id|expected_students|start_h|avg_students|occupancy_rate_pct|")
+    println("+---------+-------+-------+---------+-------+------------------+")
+    orderedRdd.foreach { case (pct, cId, rId, exp, sH, avg) =>
+      println(f"|$cId%-9s|$rId%-7s|$sH%7d|$exp%9d|$avg%7.2f|$pct%18.2f|")
+    }
+    println("+---------+-------+-------+---------+-------+------------------+")
 
     val outPath = getDatasetPath(mode, "output_job1_opt")
     dfEfficiencyV2.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)

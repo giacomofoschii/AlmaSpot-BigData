@@ -148,16 +148,18 @@ object Job2 {
     val bcFeatures         = sc.broadcast(dictFeatures)
 
     // incrocio dati in memoria no shuffle
-    val dfWaste = rddGhostCourses
+    val rddWaste = rddGhostCourses
       .map { case ((courseId, roomId, startH), _) =>
         val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0, "D"))
         val duration       = bcScheduleDuration.value.getOrElse((courseId, roomId, startH), 0)
         val multiplier     = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
         val wastedKwh      = (sqM * duration * multiplier).toDouble
         totalWastedAcc.add(wastedKwh)
-        (courseId, roomId, wastedKwh)
+        (wastedKwh, courseId, roomId)
       }
-      .toDF("course_id", "room_id", "wasted_kwh")
+
+    val orderedRdd = rddWaste.takeOrdered(10)(Ordering.by[(Double, String, String), Double](_._1).reverse)
+    val dfWaste    = rddWaste.toDF("wasted_kwh", "course_id", "room_id")
 
     dfWaste.persist(StorageLevel.MEMORY_AND_DISK)
 
@@ -167,7 +169,9 @@ object Job2 {
     println(s"Corsi fantasma trovati: ${dfWaste.count()}")
     println(f"Spreco energetico totale: ${totalWastedAcc.value}%.2f kWh")
     println("\nTop 10 corsi con piu' spreco:")
-    dfWaste.orderBy(col("wasted_kwh").desc).show(10)
+    orderedRdd.foreach { case (waste, cId, rId) =>
+      println(f"Corso: $cId | Aula: $rId | Spreco: $waste%.2f kWh")
+    }
 
     val outPath = getDatasetPath(mode, "output_job2_opt")
     dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
