@@ -69,7 +69,7 @@ object Job1 {
     val outPath = getDatasetPath(mode, "output_job1_no-opt")
     dfEfficiencyV1.repartition(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
-    println(f"Job1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+    println(f"\nJob1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     dfEfficiencyV1
   }
@@ -182,7 +182,7 @@ object Job1 {
     val outPath = getDatasetPath(mode, "output_job1_opt")
     dfEfficiencyV2.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
-    println(f"Job1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+    println(f"\nJob1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     dfEfficiencyV2.unpersist()
     dfEfficiencyV2
