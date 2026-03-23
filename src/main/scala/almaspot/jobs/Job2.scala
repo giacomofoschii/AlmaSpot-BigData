@@ -73,7 +73,6 @@ object Job2 {
 
     val t0 = System.currentTimeMillis()
     dfWaste.write.format("noop").mode("overwrite").save()
-    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
     println(s"Corsi fantasma trovati: ${dfWaste.count()}")
     val totalWasted = dfWaste.agg(sum("wasted_kwh")).first().getAs[Double](0)
     println(f"Spreco energetico totale: $totalWasted%.2f kWh")
@@ -82,6 +81,8 @@ object Job2 {
 
     val outPath = getDatasetPath(mode, "output_job2_no-opt")
     dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
   }
 
   /** Version 2: optimized implementation with broadcast variables and reduced shuffling.
@@ -161,7 +162,6 @@ object Job2 {
 
     val t0 = System.currentTimeMillis()
     dfWaste.write.format("noop").mode("overwrite").save()
-    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
     println(s"Corsi fantasma trovati: ${dfWaste.count()}")
     println(f"Spreco energetico totale: ${totalWastedAcc.value}%.2f kWh")
 
@@ -170,6 +170,8 @@ object Job2 {
 
     val outPath = getDatasetPath(mode, "output_job2_opt")
     dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     dfWaste.unpersist()
     dfEfficiency.unpersist()

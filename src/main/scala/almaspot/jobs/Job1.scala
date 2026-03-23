@@ -63,13 +63,14 @@ object Job1 {
 
     val t0 = System.currentTimeMillis()
     dfEfficiencyV1.write.format("noop").mode("overwrite").save()
-    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     println("\nTop 10 corsi meno frequentati:")
     dfEfficiencyV1.orderBy(col("occupancy_rate_pct").asc).show(10)
 
     val outPath = getDatasetPath(mode, "output_job1_no-opt")
     dfEfficiencyV1.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     dfEfficiencyV1
   }
@@ -155,12 +156,13 @@ object Job1 {
 
     val t0 = System.currentTimeMillis()
     dfEfficiencyV2.write.format("noop").mode("overwrite").save()
-    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
     println("\nTop 10 corsi meno frequentati:")
     dfEfficiencyV2.orderBy(col("occupancy_rate_pct").asc).show(10)
 
     val outPath = getDatasetPath(mode, "output_job1_opt")
     dfEfficiencyV2.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
     dfEfficiencyV2.unpersist()
     dfEfficiencyV2
