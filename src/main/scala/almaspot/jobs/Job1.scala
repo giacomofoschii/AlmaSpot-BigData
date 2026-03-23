@@ -68,7 +68,7 @@ object Job1 {
     dfEfficiencyV1.orderBy(col("occupancy_rate_pct").asc).show(10)
 
     val outPath = getDatasetPath(mode, "output_job1_no-opt")
-    dfEfficiencyV1.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+    dfEfficiencyV1.repartition(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
     println(f"Job1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
@@ -146,7 +146,7 @@ object Job1 {
       )
       .withColumn(
         "occupancy_rate_pct",
-        round((col("real_students_clean") / col("expected_students")) * 100, 2)
+        round((col("real_students") / col("expected_students")) * 100, 2)
       )
       .withColumnRenamed("start_hour", "start_h")
       .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
