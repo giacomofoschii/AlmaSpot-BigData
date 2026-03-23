@@ -67,7 +67,7 @@ object Job1 {
     dfEfficiencyV1.orderBy(col("occupancy_rate_pct").asc).show(10)
 
     val outPath = getDatasetPath(mode, "output_job1_no-opt")
-    dfEfficiencyV1.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+    dfEfficiencyV1.repartition(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
     println(f"Job1 - Tempo di elaborazione totale: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
 
