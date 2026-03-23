@@ -2,7 +2,8 @@ package almaspot.jobs
 
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
-import almaspot.utils.Commons.getVelocityAndCSV
+import almaspot.utils.Commons.getDatasetPath
+import org.apache.spark.storage.StorageLevel
 
 /** Job2: ghost course analysis and energy waste estimation.
   *
@@ -42,12 +43,8 @@ object Job2 {
     )
 
     val rddSchedulePair = dfSchedule
-      .select(
-        col("course_id"),
-        col("room_id"),
-        hour(col("start_time")).alias("start_h"),
-        hour(col("end_time")).alias("end_h")
-      )
+      .withColumnRenamed("start_time", "start_h")
+      .withColumnRenamed("end_time", "end_h")
       .rdd
       .map { row =>
         val start = row.getAs[Int]("start_h")
@@ -59,29 +56,32 @@ object Job2 {
       (row.getAs[String]("room_id"), (row.getAs[Int]("sq_meters"), row.getAs[String]("energy_class")))
     }
 
-    // pushdown corsi < 10% presenze
-    val rddGhostCourses = rddEfficiency.filter { case (_, pct) => pct < 10.0 }
-
-    val joined1 = rddGhostCourses
+    val joined1 = rddEfficiency
       .join(rddSchedulePair)
+      .filter { case (_, (pct, _)) => pct < 10.0 }
       // roomid nuova chiave
       .map { case ((cId, rId, sH), (_, duration)) => (rId, (cId, duration)) }
 
-    val joined2 = joined1.join(rddFeaturesPair)
-
-    val rddWaste = joined2.map { case (roomId, ((courseId, duration), (sqM, enClass))) =>
-      val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
-      val wastedKwh  = (sqM * duration * multiplier).toDouble
-      (wastedKwh, courseId, roomId) // KWh chiave ordinamento
-    }
-
-    val dfWaste = rddWaste
-      .map { case (wastedKwh, courseId, roomId) =>
-        (courseId, roomId, wastedKwh)
+    val dfWaste = joined1
+      .join(rddFeaturesPair)
+      .map { case (roomId, ((courseId, duration), (sqM, enClass))) =>
+        val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
+        val wastedKwh  = (sqM * duration * multiplier).toDouble
+        (wastedKwh, courseId, roomId) // KWh chiave ordinamento
       }
       .toDF("course_id", "room_id", "wasted_kwh")
 
-    getVelocityAndCSV(dfWaste, mode, "2", opt = false)
+    val t0 = System.currentTimeMillis()
+    dfWaste.write.format("noop").mode("overwrite").save()
+    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+    println(s"Corsi fantasma trovati: ${dfWaste.count()}")
+    val totalWasted = dfWaste.agg(sum("wasted_kwh")).first().getAs[Double](0)
+    println(f"Spreco energetico totale: $totalWasted%.2f kWh")
+    println("\nTop 10 corsi con piu' spreco:")
+    dfWaste.orderBy(col("wasted_kwh").desc).show(10)
+
+    val outPath = getDatasetPath(mode, "output_job2_no-opt")
+    dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
   }
 
   /** Version 2: optimized implementation with broadcast variables and reduced shuffling.
@@ -110,6 +110,7 @@ object Job2 {
 
     // accumulatore per spreco (no reduce globale)
     val totalWastedAcc = sc.doubleAccumulator("TotalWastedKwh")
+    dfEfficiency.persist(StorageLevel.MEMORY_ONLY)
 
     val rddEfficiency = dfEfficiency.rdd.map(row =>
       (
@@ -145,23 +146,32 @@ object Job2 {
     val bcFeatures         = sc.broadcast(dictFeatures)
 
     // incrocio dati in memoria no shuffle
-    val rddWaste = rddGhostCourses.map { case ((courseId, roomId, startH), _) =>
-      val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0, "D"))
-      val duration       = bcScheduleDuration.value.getOrElse((courseId, roomId, startH), 0)
-
-      val multiplier = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
-      val wastedKwh  = (sqM * duration * multiplier).toDouble
-      totalWastedAcc.add(wastedKwh)
-
-      (wastedKwh, courseId, roomId)
-    }
-
-    val dfWaste = rddWaste
-      .map { case (wastedKwh, courseId, roomId) =>
+    val dfWaste = rddGhostCourses
+      .map { case ((courseId, roomId, startH), _) =>
+        val (sqM, enClass) = bcFeatures.value.getOrElse(roomId, (0, "D"))
+        val duration       = bcScheduleDuration.value.getOrElse((courseId, roomId, startH), 0)
+        val multiplier     = enClass match { case "A" => 1; case "C" => 2; case _ => 3 }
+        val wastedKwh      = (sqM * duration * multiplier).toDouble
+        totalWastedAcc.add(wastedKwh)
         (courseId, roomId, wastedKwh)
       }
       .toDF("course_id", "room_id", "wasted_kwh")
 
-    getVelocityAndCSV(dfWaste, mode, "2", opt = true)
+    dfWaste.persist(StorageLevel.MEMORY_AND_DISK)
+
+    val t0 = System.currentTimeMillis()
+    dfWaste.write.format("noop").mode("overwrite").save()
+    println(f"Job2 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+    println(s"Corsi fantasma trovati: ${dfWaste.count()}")
+    println(f"Spreco energetico totale: ${totalWastedAcc.value}%.2f kWh")
+
+    println("\nTop 10 corsi con piu' spreco:")
+    dfWaste.orderBy(col("wasted_kwh").desc).show(10)
+
+    val outPath = getDatasetPath(mode, "output_job2_opt")
+    dfWaste.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    dfWaste.unpersist()
+    dfEfficiency.unpersist()
   }
 }
