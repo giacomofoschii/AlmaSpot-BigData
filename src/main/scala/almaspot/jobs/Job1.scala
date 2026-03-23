@@ -26,7 +26,6 @@ object Job1 {
     *   DataFrame with course_id, room_id, expected_students, real_students, occupancy_rate_pct
     */
   def runV1(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, mode: String): DataFrame = {
-    // Versione 1: Non ottimizzata, con Shuffle e SortMergeJoin
     println("\n=== Esecuzione job 1 - versione 1 (non ottimizzato) ===")
 
     // Disabilito le ottimizzazioni automatiche di Spark
@@ -146,7 +145,7 @@ object Job1 {
       )
       .withColumn(
         "occupancy_rate_pct",
-        round((col("real_students_clean") / col("expected_students")) * 100, 2)
+        round((col("real_students") / col("expected_students")) * 100, 2)
       )
       .withColumnRenamed("start_hour", "start_h")
       .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
