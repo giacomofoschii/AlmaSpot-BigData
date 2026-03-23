@@ -43,8 +43,8 @@ object Job2 {
     )
 
     val rddSchedulePair = dfSchedule
-      .withColumnRenamed("start_time", "start_h")
-      .withColumnRenamed("end_time", "end_h")
+      .withColumn("start_h", hour(col("start_time")))
+      .withColumn("end_h", hour(col("end_time")))
       .rdd
       .map { row =>
         val start = row.getAs[Int]("start_h")
