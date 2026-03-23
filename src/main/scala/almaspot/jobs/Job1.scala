@@ -93,7 +93,6 @@ object Job1 {
 
     // Abilito le ottimizzazioni di Spark
     spark.conf.set("spark.sql.adaptive.enabled", "true")
-    spark.conf.set("spark.sql.shuffle.partitions", "auto")
     spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "10485760b")
 
     // Rimuovo le colonne inutilizzate
