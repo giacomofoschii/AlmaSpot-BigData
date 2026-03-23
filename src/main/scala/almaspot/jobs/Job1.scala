@@ -1,8 +1,9 @@
 package almaspot.jobs
 
-import almaspot.utils.Commons.getVelocityAndCSV
+import almaspot.utils.Commons.getDatasetPath
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.spark.storage.StorageLevel
 
 /** Job1: classroom efficiency analysis based on Wi-Fi presence.
   *
@@ -59,9 +60,16 @@ object Job1 {
       .agg(avg("daily_students").alias("real_students"))
       .withColumn("occupancy_rate_pct", round((col("real_students") / col("expected_students")) * 100, 2))
       .withColumnRenamed("start_hour", "start_h")
-      .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
 
-    getVelocityAndCSV(dfEfficiencyV1, mode, "1", opt = false)
+    val t0 = System.currentTimeMillis()
+    dfEfficiencyV1.write.format("noop").mode("overwrite").save()
+    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+
+    println("\nTop 10 corsi meno frequentati:")
+    dfEfficiencyV1.orderBy(col("occupancy_rate_pct").asc).show(10)
+
+    val outPath = getDatasetPath(mode, "output_job1_no-opt")
+    dfEfficiencyV1.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
 
     dfEfficiencyV1
   }
@@ -84,6 +92,7 @@ object Job1 {
 
     // Abilito le ottimizzazioni di Spark
     spark.conf.set("spark.sql.adaptive.enabled", "true")
+    spark.conf.set("spark.sql.shuffle.partitions", "auto")
     spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "10485760b")
 
     // Rimuovo le colonne inutilizzate
@@ -132,20 +141,28 @@ object Job1 {
         "left"
       )
       .withColumn(
-        "real_students_clean",
+        "real_students",
         coalesce(col("real_students"), lit(0))
       )
       .withColumn(
         "occupancy_rate_pct",
         round((col("real_students_clean") / col("expected_students")) * 100, 2)
       )
-      .drop("real_students")
-      .withColumnRenamed("real_students_clean", "real_students")
       .withColumnRenamed("start_hour", "start_h")
       .select("course_id", "room_id", "start_h", "expected_students", "real_students", "occupancy_rate_pct")
 
-    getVelocityAndCSV(dfEfficiencyV2, mode, "1", opt = true)
+    dfEfficiencyV2.persist(StorageLevel.MEMORY_AND_DISK)
 
+    val t0 = System.currentTimeMillis()
+    dfEfficiencyV2.write.format("noop").mode("overwrite").save()
+    println(f"Job1 - Tempo di elaborazione: ${(System.currentTimeMillis() - t0) / 1000.0}%.2f secondi")
+    println("\nTop 10 corsi meno frequentati:")
+    dfEfficiencyV2.orderBy(col("occupancy_rate_pct").asc).show(10)
+
+    val outPath = getDatasetPath(mode, "output_job1_opt")
+    dfEfficiencyV2.coalesce(1).write.mode("overwrite").option("header", "true").csv(outPath)
+
+    dfEfficiencyV2.unpersist()
     dfEfficiencyV2
   }
 }
