@@ -69,7 +69,7 @@ object Job2 {
         val wastedKwh  = (sqM * duration * multiplier).toDouble
         (wastedKwh, courseId, roomId) // KWh chiave ordinamento
       }
-      .toDF("course_id", "room_id", "wasted_kwh")
+      .toDF("wasted_kwh", "course_id", "room_id")
 
     val t0 = System.currentTimeMillis()
     dfWaste.write.format("noop").mode("overwrite").save()
