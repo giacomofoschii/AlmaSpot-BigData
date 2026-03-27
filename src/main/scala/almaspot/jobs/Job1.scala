@@ -28,7 +28,7 @@ object Job1 {
   def runV1(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, mode: String): DataFrame = {
     println("\n=== Esecuzione job 1 - versione 1 (non ottimizzato) ===")
 
-    // Disabilito le ottimizzazioni automatiche di Spark
+    // Disable Spark's automatic optimizations
     spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
     spark.conf.set("spark.sql.adaptive.enabled", "false")
 
@@ -47,7 +47,7 @@ object Job1 {
         (dfScheduleV1("start_hour") <= dfWifiV1("hour")) &&
         (dfScheduleV1("end_hour") > dfWifiV1("hour"))
 
-    // Left join per tenere traccia anche dei corsi con zero affluenza
+    // Left join to keep track of even the courses with zero attendance
     val dfJoinedV1 = dfScheduleV1.join(dfWifiV1, joinConditionsV1, "left")
 
     val dfDailyPresences = dfJoinedV1
@@ -90,11 +90,11 @@ object Job1 {
   def runV2(spark: SparkSession, dfWifi: DataFrame, dfSchedule: DataFrame, mode: String): DataFrame = {
     println("\n=== Esecuzione job 1 - versione 2 (ottimizzata) ===")
 
-    // Abilito le ottimizzazioni di Spark
+    // Enable Spark optimizations
     spark.conf.set("spark.sql.adaptive.enabled", "true")
     spark.conf.set("spark.sql.autoBroadcastJoinThreshold", "10485760b")
 
-    // Rimuovo le colonne inutilizzate
+    // Remove unused columns
     val dfWifiV2 = dfWifi
       .select("timestamp", "user_id", "room_id")
       .withColumn("date", to_date(col("timestamp")))
@@ -129,7 +129,7 @@ object Job1 {
       .groupBy("course_id", "room_id", "expected_students", "start_hour")
       .agg(avg("daily_students").alias("real_students"))
 
-    // Left join sul risultato aggregato
+    // Left join on the aggregate result
     val dfEfficiencyV2 = dfScheduleV2
       .join(
         dfPresences,
